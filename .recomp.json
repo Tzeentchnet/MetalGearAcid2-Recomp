@@ -1,13 +1,16 @@
 {
   "$schema": "https://recomp.fyi/schema/v1.json",
   "game": "Metal Gear Acid 2",
+  "wikidata": "Q2517274",
   "system": "PSP",
   "type": "recomp",
   "original": {
     "region": "USA",
     "revision": "1.00",
     "serial": "ULUS-10077",
-    "sha1": "87cebe80a93c4231bdbab26ad630c6d8e2fddab5"
+    "sha1": "87cebe80a93c4231bdbab26ad630c6d8e2fddab5",
+    "crc32": "0c3ac8cd",
+    "size": 917307392
   },
   "project": "Metal Gear Acid 2 Recomp",
   "status": "in-progress",
@@ -28,5 +31,11 @@
       "url": "https://github.com/Tzeentchnet/MetalGearAcid2-Recomp/blob/main/docs/STATUS.md"
     }
   ],
-  "notes": "Native execution reaches the opening tutorial, later Stage 01 content, and Arena gameplay; full-game compatibility, save writing, media, and soak validation remain open."
+  "launchers": [
+    {
+      "path": "recomplauncher.json",
+      "format": "RecompLauncher"
+    }
+  ],
+  "notes": "Players build it from their own disc image with install.bat or RecompLauncher. Tested through the opening movie and tutorial, later Stage 01 content, and Arena gameplay; a full playthrough, save writing, complete movie and audio coverage, and long sessions are not validated yet."
 }
