@@ -2,6 +2,25 @@
 
 All notable user-visible changes are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Updated the `psp-recomp` runtime to `0f47e9d`. Regenerate the game code and
+  rebuild with `install.bat`, or press **Set Up Again** in RecompLauncher.
+- Vulkan prepares textures, including replacement card art, on a background
+  thread and keeps its compiled pipelines between runs.
+- Files the game writes outside its save folder go to
+  `%LOCALAPPDATA%\Metal Gear Acid 2 Recomp` instead of `%LOCALAPPDATA%\KZLRecomp`.
+
+### Fixed
+
+- The game no longer closes with `interpreter stopped at 0x089c0284 ...
+  unimplemented instruction`, reported when loading Mission 2.
+- An invalid `graphics.ini` or `input.ini` no longer stops the game from
+  starting; it uses the default settings and leaves the file unchanged.
+- The benchmark tools read the graphics settings from the game's log again.
+
 ## [0.1.1] - 2026-11-27
 
 ### Changed

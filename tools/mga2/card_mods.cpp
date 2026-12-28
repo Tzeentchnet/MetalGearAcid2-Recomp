@@ -279,13 +279,20 @@ static void initialize(void) {
         }
         s_registered_cleanup = 1;
     }
-    char directory[1024], catalog[1024], error[256];
-    if (!sr_settings_path(
-            "mods\\cards", directory, sizeof(directory), error, sizeof(error)) ||
-        !sr_settings_path(
-            "mods\\cards\\catalog.txt", catalog, sizeof(catalog),
-            error, sizeof(error))) {
+    char mods[1024], directory[1024], catalog[1024], error[256];
+    // sr_settings_path creates the parent folders of what it returns, so ask only for
+    // the top one: a player without card mods must not get an empty mods\cards folder.
+    if (!sr_settings_path("mods", mods, sizeof(mods), error, sizeof(error))) {
         fprintf(stderr, "card mods: %s\n", error);
+        return;
+    }
+    int directory_length = snprintf(
+        directory, sizeof(directory), "%s\\cards", mods);
+    int catalog_length = snprintf(
+        catalog, sizeof(catalog), "%s\\cards\\catalog.txt", mods);
+    if (directory_length < 0 || (size_t)directory_length >= sizeof(directory) ||
+        catalog_length < 0 || (size_t)catalog_length >= sizeof(catalog)) {
+        fprintf(stderr, "card mods: folder path is too long\n");
         return;
     }
     DWORD attributes = GetFileAttributesA(directory);

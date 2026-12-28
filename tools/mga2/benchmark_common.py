@@ -569,9 +569,9 @@ def find_input_event(stderr: str, case: BenchmarkCase) -> dict[str, int] | None:
 def parse_runtime_profile(stderr: str) -> dict[str, str] | None:
     matches = re.findall(
         r"graphics: loaded [^\r\n]* \(renderer ([^,]+), "
-        r"internal resolution (\d+)x, texture scale (\d+)x, "
+        r"(?:quality [^,]+, )?internal resolution (\d+)x, texture scale (\d+)x, "
         r"D3D12 full-rate (on|off), anti-aliasing ([^,]+), "
-        r"startup skip (on|off)\)",
+        r"startup skip (on|off)(?:, outlines [^,)]+)?\)",
         stderr,
     )
     if not matches:

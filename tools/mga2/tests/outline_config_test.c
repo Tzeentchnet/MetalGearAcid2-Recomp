@@ -44,6 +44,15 @@ int main(void) {
             &config, "outlines=off\noutlines=original\n",
             error, sizeof(error)) &&
         strstr(error, "duplicate setting") != NULL);
+    check("outlines with every other setting",
+        sr_graphics_config_parse(
+            &config,
+            "renderer=d3d12\ninternal_resolution=4\ntexture_scale=1\n"
+            "d3d12_full_rate=1\nanti_aliasing=off\nskip_startup=on\n"
+            "outlines=off\n",
+            error, sizeof(error)) &&
+        config.skip_startup &&
+        config.outlines == SR_GRAPHICS_OUTLINES_OFF);
 
     length = GetTempPathA((DWORD)sizeof(directory), directory);
     check("temporary directory", length > 0 && length < sizeof(directory));

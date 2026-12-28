@@ -201,7 +201,8 @@ class CardRenderingIntegrationTests(unittest.TestCase):
             "SR_D3D12_CAPTURE_INTERNAL": "1",
             "SR_D3D12_NO_PSO_KEYS": "1",
             "SR_D3D12_VERIFY_TEXTURE_DECODE": "1",
-            "SR_VK_CAPTURE_INTERNAL": "1",
+            "SR_VULKAN_CAPTURE_INTERNAL": "1",
+            "SR_VULKAN_VERIFY_TEXTURE_DECODE": "1",
         })
         if renderer == "vk" and os.environ.get("MGA2_CARD_RENDER_VALIDATION") == "1":
             environment["SR_VK_VALIDATION"] = "1"
@@ -219,6 +220,7 @@ class CardRenderingIntegrationTests(unittest.TestCase):
         if renderer == "vk" and os.environ.get("MGA2_CARD_RENDER_VALIDATION") == "1":
             self.assertIn("sdl3vk: Vulkan validation enabled", stderr)
         self.assertNotIn("background texture decode differs", stderr)
+        self.assertNotIn("texture decode mismatch", stderr)
         self.assertNotIn("sdl3vk validation error:", stderr)
         if modded:
             self.assertIn(f"card mods: applying {CARD_NAME}", stderr)

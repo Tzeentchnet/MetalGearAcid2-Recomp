@@ -201,7 +201,7 @@ class OutlineRenderingIntegrationTests(unittest.TestCase):
                 "SR_EXIT_AFTER_PRESENT": str(frames[-1] + 1),
                 "SR_D3D12_CAPTURE_INTERNAL": "1",
                 "SR_D3D12_NO_PSO_KEYS": "1",
-                "SR_VK_CAPTURE_INTERNAL": "1",
+                "SR_VULKAN_CAPTURE_INTERNAL": "1",
             })
             if renderer == "vk" and self.validation:
                 environment["SR_VK_VALIDATION"] = "1"

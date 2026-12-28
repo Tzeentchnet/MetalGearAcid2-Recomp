@@ -110,6 +110,7 @@ class CardModNativeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="mga2-card-native-") as temporary:
             root = Path(temporary)
             self.assertNotIn("card mods:", self.run_host("empty", str(root)).stderr)
+            self.assertFalse((root / "mods").exists())
             cards = root / "mods" / "cards"
             cards.mkdir(parents=True)
             self.assertIn("cannot open catalog", self.run_host("empty", str(root)).stderr)
