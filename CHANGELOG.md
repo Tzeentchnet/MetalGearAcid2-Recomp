@@ -2,6 +2,13 @@
 
 All notable user-visible changes are documented here.
 
+## [0.1.3] - 2026-12-28
+
+### Changed
+
+- `recomplauncher.json` tells RecompLauncher that Play opens the game itself, not
+  a launcher window.
+
 ## [0.1.2] - 2026-12-28
 
 ### Changed
@@ -85,6 +92,7 @@ All notable user-visible changes are documented here.
 - Historical gameplay, benchmark, and visual results have not been rerun with
   the stricter release-preparation checks.
 
+[0.1.3]: https://github.com/Tzeentchnet/MetalGearAcid2-Recomp/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Tzeentchnet/MetalGearAcid2-Recomp/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Tzeentchnet/MetalGearAcid2-Recomp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Tzeentchnet/MetalGearAcid2-Recomp/releases/tag/v0.1.0

@@ -24,7 +24,8 @@
   },
   "start": {
     "program": ["play.bat"],
-    "args": ["--play", "--game", "{input:game}", "--data", "{data}"]
+    "args": ["--play", "--game", "{input:game}", "--data", "{data}"],
+    "opens": "game"
   },
   "system": {
     "windows": { "version": "10", "graphics": { "d3d12": "11_0" } }
