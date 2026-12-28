@@ -6,7 +6,7 @@ All notable user-visible changes are documented here.
 
 ### Changed
 
-- Updated the `psp-recomp` runtime to `2d3a966`. Regenerate the game code and
+- Updated the `psp-recomp` runtime to `28e7c5a`. Regenerate the game code and
   rebuild with `install.bat`, or press **Set Up Again** in RecompLauncher.
 - Vulkan prepares textures, including replacement card art, on a background
   thread and keeps its compiled pipelines between runs.
@@ -20,6 +20,8 @@ All notable user-visible changes are documented here.
 - Skipping a movie no longer closes the game or leaves it hanging.
 - With D3D12, the game no longer freezes for several seconds, with green
   figures on screen, when the opening credits movie starts.
+- The Konami and Kojima Productions logos no longer show white specks along
+  their bottom and right edges.
 - When the game stops on an error, the log keeps the final message.
 - An invalid `graphics.ini` or `input.ini` no longer stops the game from
   starting; it uses the default settings and leaves the file unchanged.
