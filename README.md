@@ -155,7 +155,7 @@ or `off`.
 - Vulkan SDK when building the default Vulkan backend. A standard
   `C:\VulkanSDK\<version>` install is detected automatically.
 - `psp-recomp` commit
-  `0f47e9d70c37a6445572209d2e744fef218ac4f0`, pinned in
+  `2d3a966be1fd87a1541b8cc0b5daccfaa06d6018`, pinned in
   [`config/mga2.toml`](config/mga2.toml), with no tracked changes or
   non-ignored untracked files. A sibling checkout at
   `..\psp-recomp` is used by default; `PSP_RECOMP_DIR`, CMake's
@@ -180,7 +180,7 @@ Clone this project and the public toolkit beside each other:
 git clone https://github.com/Tzeentchnet/MetalGearAcid2-Recomp.git
 git clone https://github.com/Tzeentchnet/psp-recomp.git
 cd MetalGearAcid2-Recomp
-git -C ..\psp-recomp checkout 0f47e9d70c37a6445572209d2e744fef218ac4f0
+git -C ..\psp-recomp checkout 2d3a966be1fd87a1541b8cc0b5daccfaa06d6018
 ```
 
 The pin is deliberate: generated code, runtime behavior, and project
