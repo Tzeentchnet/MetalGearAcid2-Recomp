@@ -223,6 +223,8 @@ set(MGA2_RUNTIME_SRCS
   ${RT}/dispatch_table.c
   ${RT}/fpu_mode.c
   ${RT}/fps_counter.c
+  ${RT}/platform.c
+  ${RT}/host_lifecycle.c
   ${RT}/interp_runtime.cpp
   ${MGA2_RUNTIME_OVERLAY}/src/ref/interp.cpp
   ${RT}/module.c
@@ -242,9 +244,12 @@ set(MGA2_RUNTIME_SRCS
   ${RT}/pgf.c
   ${RT}/gui.c
   ${RT}/settings_path.c
+  ${RT}/log_file.c
   ${RT}/graphics_config.c
+  ${RT}/graphics_auto.c
   ${RT}/graphics_settings.c
   ${RT}/input_config.c
+  ${RT}/input_script.c
   ${RT}/input_settings.c
   ${RT}/kzl_twinstick.c
   ${RT}/startup_check.c
@@ -252,6 +257,7 @@ set(MGA2_RUNTIME_SRCS
   ${RT}/audio_xaudio2.cpp
   ${RT}/sas_reverb.c
   ${RT}/h264_mf.c
+  ${RT}/h264_psmf.c
   ${RT}/savedata.c
   ${RT}/osk_win.c
   ${RT}/ge.c)
@@ -274,7 +280,10 @@ if(MGA2_ENABLE_VULKAN)
   list(APPEND MGA2_RUNTIME_SRCS
     ${RT}/gpu_sdl3vk/sdl3vk.c
     ${RT}/gpu_sdl3vk/ge_gpu.c
-    ${RT}/gpu_sdl3vk/shader_state.c)
+    ${RT}/gpu_sdl3vk/pipeline_cache_vk.c
+    ${RT}/gpu_sdl3vk/present_layout.c
+    ${RT}/gpu_sdl3vk/shader_state.c
+    ${RT}/gpu_sdl3vk/smaa_vk.c)
 endif()
 if(MGA2_ENABLE_D3D12 OR MGA2_ENABLE_VULKAN)
   list(APPEND MGA2_RUNTIME_SRCS
@@ -302,6 +311,7 @@ endif()
 target_compile_definitions(mga2_driver PRIVATE
   _CRT_SECURE_NO_WARNINGS
   SR_GAME_TITLE="Metal Gear Acid 2"
+  SR_APPLICATION_DATA_NAME="Metal Gear Acid 2 Recomp"
   SR_EXPECTED_ISO_SIZE=917307392
   SR_EXPECTED_ISO_SHA1="87cebe80a93c4231bdbab26ad630c6d8e2fddab5"
   SR_BOOT_ARG="disc0:/PSP_GAME/SYSDIR/EBOOT.BIN"
@@ -362,7 +372,8 @@ if(BUILD_TESTING)
   add_executable(mga2_card_mods_tests EXCLUDE_FROM_ALL
     tools/mga2/tests/card_mods_test.cpp
     tools/mga2/card_mods.cpp
-    ${RT}/settings_path.c)
+    ${RT}/settings_path.c
+    ${RT}/platform.c)
   add_dependencies(mga2_card_mods_tests mga2_verify_toolkit)
   target_include_directories(mga2_card_mods_tests PRIVATE
     "${RT}" "${CMAKE_SOURCE_DIR}/tools/mga2")
@@ -398,7 +409,9 @@ if(BUILD_TESTING)
   add_executable(mga2_graphics_config_tests EXCLUDE_FROM_ALL
     ${MGA2_RUNTIME_TESTS}/graphics_config_test.c
     ${RT}/graphics_config.c
-    ${RT}/settings_path.c)
+    ${RT}/graphics_auto.c
+    ${RT}/settings_path.c
+    ${RT}/platform.c)
   target_include_directories(mga2_graphics_config_tests PRIVATE "${RT}")
   target_compile_definitions(mga2_graphics_config_tests PRIVATE
     _CRT_SECURE_NO_WARNINGS)
@@ -408,7 +421,9 @@ if(BUILD_TESTING)
   add_executable(mga2_outline_config_tests EXCLUDE_FROM_ALL
     tools/mga2/tests/outline_config_test.c
     ${RT}/graphics_config.c
-    ${RT}/settings_path.c)
+    ${RT}/graphics_auto.c
+    ${RT}/settings_path.c
+    ${RT}/platform.c)
   target_include_directories(mga2_outline_config_tests PRIVATE "${RT}")
   target_compile_definitions(mga2_outline_config_tests PRIVATE
     _CRT_SECURE_NO_WARNINGS)
@@ -428,7 +443,9 @@ if(BUILD_TESTING)
       tools/mga2/tests/outline_software_ui_host.c
       ${RT}/graphics_settings.c
       ${RT}/graphics_config.c
-      ${RT}/settings_path.c)
+      ${RT}/graphics_auto.c
+      ${RT}/settings_path.c
+      ${RT}/platform.c)
     target_include_directories(mga2_outline_software_ui_host PRIVATE "${RT}")
     target_compile_definitions(mga2_outline_software_ui_host PRIVATE
       _CRT_SECURE_NO_WARNINGS SR_SKIP_STARTUP_PRESENT=4000u)
@@ -469,6 +486,7 @@ if(BUILD_TESTING)
     add_executable(mga2_vulkan_shader_state_tests EXCLUDE_FROM_ALL
       ${MGA2_RUNTIME_TESTS}/vulkan_shader_state_test.c
       tools/mga2/outline_policy.c
+      ${RT}/gpu_sdl3vk/present_layout.c
       ${RT}/gpu_sdl3vk/shader_state.c)
     target_include_directories(mga2_vulkan_shader_state_tests PRIVATE
       "${RT}" "${CMAKE_SOURCE_DIR}/tools/mga2")

@@ -283,6 +283,12 @@ class BenchmarkCommonTests(unittest.TestCase):
         )
         case = BenchmarkCase("tutorial", 30900, 31000, 31400, input_pulse=31000)
         self.assertEqual(parse_runtime_profile(stderr), FIXED_GRAPHICS_PROFILE)
+        current = (
+            "graphics: loaded graphics.ini (renderer d3d12, quality manual, "
+            "internal resolution 4x, texture scale 2x, D3D12 full-rate on, "
+            "anti-aliasing off, startup skip off, outlines original)\n"
+        )
+        self.assertEqual(parse_runtime_profile(current), FIXED_GRAPHICS_PROFILE)
         self.assertEqual(find_input_event(stderr, case)["frame"], 31002)
         self.assertIsNone(find_input_event(stderr.replace("31002", "31021"), case))
         self.assertIsNone(find_input_event(stderr.replace("0x2000", "0x4000"), case))

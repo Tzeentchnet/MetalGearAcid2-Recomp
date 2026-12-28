@@ -1,18 +1,22 @@
 diff --git a/src/rt/startup_check.c b/src/rt/startup_check.c
+index 9c20c93..bf30d82 100644
 --- a/src/rt/startup_check.c
 +++ b/src/rt/startup_check.c
-@@ -3,6 +3,7 @@
- #endif
+@@ -12,6 +12,9 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#ifdef _WIN32
++#include <windows.h>
++#endif
  
- #include "startup_check.h"
-+#include "settings_path.h"
- 
- #include <windows.h>
- #include <bcrypt.h>
-@@ -110,6 +111,70 @@ done:
-     return ok;
+ #ifndef SR_GAME_TITLE
+ #define SR_GAME_TITLE "PSP Recomp"
+@@ -316,14 +319,102 @@ int sr_startup_save_iso_path(
+     return 1;
  }
  
++#if defined(SR_EXPECTED_ISO_SIZE) && defined(_WIN32)
 +/* A verified ISO is remembered in iso-check.txt beside the other settings,
 + * keyed on its volume, file ID, size and last write time, so later starts
 + * skip hashing the whole disc. Replacing or editing the file changes the
@@ -20,10 +24,19 @@ diff --git a/src/rt/startup_check.c b/src/rt/startup_check.c
 +#define SR_ISO_CHECK_FILE "iso-check.txt"
 +
 +static int iso_identity(
-+    HANDLE file, const char *path, char *identity, size_t identity_size) {
++    const char *path, char *identity, size_t identity_size) {
 +    BY_HANDLE_FILE_INFORMATION info;
 +    int length;
-+    if (!GetFileInformationByHandle(file, &info)) return 0;
++    HANDLE file = CreateFileA(
++        path, FILE_READ_ATTRIBUTES,
++        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
++        NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
++    if (file == INVALID_HANDLE_VALUE) return 0;
++    if (!GetFileInformationByHandle(file, &info)) {
++        CloseHandle(file);
++        return 0;
++    }
++    CloseHandle(file);
 +    length = snprintf(
 +        identity, identity_size,
 +        "v1 %s %08lx %08lx%08lx %08lx%08lx %08lx%08lx\n%s\n",
@@ -44,8 +57,8 @@ diff --git a/src/rt/startup_check.c b/src/rt/startup_check.c
 +}
 +
 +static int iso_check_cached(const char *identity) {
-+    char path[1100];
-+    char cached[1400];
++    char path[SR_PATH_MAX];
++    char cached[SR_PATH_MAX + 256];
 +    size_t length;
 +    FILE *file;
 +    const char *mode = getenv("SR_ISO_VERIFY");
@@ -60,8 +73,8 @@ diff --git a/src/rt/startup_check.c b/src/rt/startup_check.c
 +}
 +
 +static void iso_check_remember(const char *identity) {
-+    char path[1100];
-+    char temporary[1110];
++    char path[SR_PATH_MAX];
++    char temporary[SR_PATH_MAX + 8];
 +    FILE *file;
 +    int ok;
 +    if (!iso_check_path(path, sizeof(path))) return;
@@ -70,38 +83,50 @@ diff --git a/src/rt/startup_check.c b/src/rt/startup_check.c
 +    if (!file) return;
 +    ok = fputs(identity, file) >= 0;
 +    if (fclose(file) != 0) ok = 0;
-+    if (!ok || !MoveFileExA(temporary, path, MOVEFILE_REPLACE_EXISTING)) {
-+        DeleteFileA(temporary);
++    if (!ok || !sr_file_replace(temporary, path)) {
++        sr_file_remove(temporary);
 +        fprintf(stderr, "%s startup: cannot write %s; the disc will be "
 +                "checked again next time.\n", SR_GAME_TITLE, path);
 +    }
 +}
++#endif
 +
  int sr_startup_validate(void) {
-     const char *path = getenv("PSP_ISO");
-     if (!path || !path[0]) {
-@@ -150,6 +215,16 @@ int sr_startup_validate(void) {
-         return 0;
-     }
- 
-+    char identity[1400];
-+    int have_identity = iso_identity(file, path, identity, sizeof(identity));
+ #ifndef SR_EXPECTED_ISO_SIZE
+     return 1;
+ #else
+     char path[SR_PATH_MAX];
+     char error[512];
+-    if (!sr_startup_resolve_iso_path(
+-            path, sizeof(path), error, sizeof(error)) ||
++    int resolved = sr_startup_resolve_iso_path(
++        path, sizeof(path), error, sizeof(error));
++#ifdef _WIN32
++    char identity[SR_PATH_MAX + 256];
++    char checked[SR_PATH_MAX + 256];
++    int have_identity =
++        resolved && iso_identity(path, identity, sizeof(identity));
 +    if (have_identity && iso_check_cached(identity)) {
-+        CloseHandle(file);
 +        fprintf(
-+            stderr, "%s startup: verified PSP_ISO (%s, unchanged since its "
-+            "last full check).\n", SR_GAME_TITLE, SR_EXPECTED_ISO_SHA1);
++            stderr, "%s startup: verified ISO %s (unchanged since its "
++            "last full check).\n", SR_GAME_TITLE, path);
 +        return 1;
 +    }
-+
-     uint8_t hash[20];
-     char error[256];
-     if (!hash_file_sha1(file, hash, error, sizeof(error))) {
-@@ -175,6 +250,7 @@ int sr_startup_validate(void) {
++#endif
++    if (!resolved ||
+         !sr_startup_validate_iso_path(
+             path, error, sizeof(error))) {
+         fprintf(
+@@ -331,6 +422,12 @@ int sr_startup_validate(void) {
+             SR_GAME_TITLE, error);
+         return 0;
+     }
++#ifdef _WIN32
++    /* Remember it only if the file did not change while it was read. */
++    if (have_identity && iso_identity(path, checked, sizeof(checked)) &&
++        strcmp(checked, identity) == 0)
++        iso_check_remember(identity);
++#endif
      fprintf(
-         stderr, "%s startup: verified PSP_ISO (%s).\n",
-         SR_GAME_TITLE, actual);
-+    if (have_identity) iso_check_remember(identity);
-     return 1;
- }
- 
+         stderr, "%s startup: verified ISO %s.\n",
+         SR_GAME_TITLE, path);
